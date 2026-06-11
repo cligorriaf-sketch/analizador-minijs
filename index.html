@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analizador Formal LL(1) - MiniJS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Análisis de Lenguaje de Alto Nivel <span class="badge-lang">MiniJS</span></h1>
+        <p>Entorno de Simulación de Autómatas y Compilación Formal LL(1)</p>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="tab-btn active" id="tabCompiladorBtn">▶ Entorno del Compilador</button>
+        <button class="tab-btn" id="tabDocumentacionBtn">📂 Documentación Formal del Sistema</button>
+    </nav>
+
+    <main class="container">
+        
+        <div id="modulo-compilador" class="pestaña-contenido activa">
+            <section class="editor-section">
+                <h2>Carga de Código Fuente</h2>
+                <div class="ejemplos-wrapper">
+                    <button id="btnEjemploBasico">▶ EJEMPLO BÁSICO</button>
+                    <button id="btnEjemploErrores">⚠ CON ERRORES</button>
+                    <button id="btnEjemploExpresion">Σ EXPRESIÓN MULTI-TÉRMINO</button>
+                    <button id="btnLimpiar">✕ LIMPIAR EDITOR</button>
+                </div>
+                <textarea id="codigoInput" placeholder="Escribe o carga tu flujo de código MiniJS aquí..."></textarea>
+                <div class="controls-wrapper">
+                    <div class="select-box">
+                        <label for="modoAnalisis"><b>Modo de Análisis:</b></label>
+                        <select id="modoAnalisis">
+                            <option value="completo">Análisis Completo (Léxico + Sintáctico LL1)</option>
+                            <option value="lexico">Análisis Exclusivo del Nivel Léxico</option>
+                        </select>
+                    </div>
+                    <button id="btnAnalizar">Iniciar Procesamiento</button>
+                </div>
+            </section>
+
+            <section class="metrics">
+                <div class="card">Cantidad de Líneas Analizadas: <span id="totalLineas">0</span></div>
+                <div class="card errors">Errores Encontrados: <span id="totalErrores">0</span></div>
+            </section>
+
+            <section class="results-section">
+                <div class="panel">
+                    <h2>Listado de Tokens Generados</h2>
+                    <div class="table-wrapper">
+                        <table id="tablaTokens">
+                            <thead>
+                                <tr><th>Lexema</th><th>Categoría Formal (Token)</th><th>Línea</th></tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h2>Tabla de Símbolos (Identificadores Unívocos)</h2>
+                    <div class="table-wrapper">
+                        <table id="tablaSimbolos">
+                            <thead>
+                                <tr><th>Identificador (ID)</th><th>Línea de Primera Declaración</th></tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="console-section">
+                <h2>Consola de Salida del Sistema</h2>
+                <div id="consolaErrores" class="console-neutral">Ningún análisis ejecutado aún en el entorno.</div>
+            </section>
+
+            <div id="seccionesSintacticasContenedor">
+                <section class="syntax-section">
+                    <h2>Tabla de Predicción Sintáctica M[M, T] LL(1)</h2>
+                    <div class="table-wrapper text-small">
+                        <table id="tablaLL1">
+                            <thead>
+                                <tr>
+                                    <th>No Term.</th><th>let</th><th>if</th><th>else</th><th>ID</th><th>NUM</th><th>(</th><th>)</th><th>{</th><th>}</th><th>OP_ARIT</th><th>OP_REL</th><th>;</th><th>$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><b>P</b></td><td id="m-P-let"></td><td id="m-P-if"></td><td></td><td id="m-P-ID"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                                <tr><td><b>P'</b></td><td id="m-P_prime-let"></td><td id="m-P_prime-if"></td><td></td><td id="m-P_prime-ID"></td><td></td><td></td><td></td><td></td><td id="m-P_prime-close_brace"></td><td></td><td></td><td></td><td id="m-P_prime-EOF"></td></tr>
+                                <tr><td><b>S</b></td><td id="m-S-let"></td><td id="m-S-if"></td><td></td><td id="m-S-ID"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                                <tr><td><b>D</b></td><td id="m-D-let"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                                <tr><td><b>A</b></td><td></td><td></td><td></td><td id="m-A-ID"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                                <tr><td><b>IF</b></td><td></td><td id="m-IF-if"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                                <tr><td><b>E</b></td><td id="m-E-let"></td><td id="m-E-if"></td><td id="m-E-else"></td><td id="m-E-ID"></td><td></td><td></td><td></td><td></td><td id="m-E-close_brace"></td><td></td><td></td><td></td><td id="m-E-EOF"></td></tr>
+                                <tr><td><b>C</b></td><td></td><td></td><td></td><td id="m-C-ID"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                                <tr><td><b>TERM</b></td><td></td><td></td><td></td><td id="m-TERM-ID"></td><td id="m-TERM-NUM"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                                <tr><td><b>X</b></td><td></td><td></td><td></td><td id="m-X-ID"></td><td id="m-X-NUM"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                                <tr><td><b>X'</b></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td id="m-X_prime-arit"></td><td></td><td id="m-X_prime-semicolon"></td><td></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="syntax-section">
+                    <h2>Traza Analítica del Autómata de Pila Mecanizado</h2>
+                    <div class="table-wrapper console-pila-wrapper">
+                        <table id="tablaTrazaPila">
+                            <thead>
+                                <tr><th>Paso</th><th>Contenido de Pila de Símbolos</th><th>Flujo de Entrada Restante</th><th>Acción / Producción Aplicada</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="4" class="tree-placeholder">La traza analítica de autómatas se computará tras compilar.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="syntax-section">
+                    <h2>Árbol de Análisis Sintáctico (Derivación por Grafos)</h2>
+                    <div class="tree-canvas">
+                        <div id="arbolSintactico" class="graph-tree">
+                            <span class="tree-placeholder">El árbol de derivación aparecerá tras un análisis sintáctico exitoso.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="syntax-section">
+                    <h2>Diagramas de Conway (Rutas Sintácticas Activas)</h2>
+                    <div id="conwayContenedor" class="conway-wrapper" style="display: none;"></div>
+                    <div id="conwayPlaceholder" class="conway-placeholder-box">
+                        Los diagramas de sintaxis se activarán al validar código sin errores.
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div id="modulo-documentacion" class="pestaña-contenido">
+            <section class="syntax-section doc-box">
+                <h2>Especificación Formal de Ingeniería del Compilador</h2>
+                <hr class="doc-divider">
+                
+                <div class="controls-wrapper" style="margin-bottom: 25px; justify-content: flex-start; gap: 15px;">
+                    <label for="selectorIdiomaDoc" style="font-size: 15px;"><b>Paradigma de Implementación Comparativo:</b></label>
+                    <select id="selectorIdiomaDoc" style="padding: 8px 12px; border-radius: 4px; border: 1px solid var(--line-color); background: #fff; font-family: inherit; font-size: 14px; cursor: pointer;">
+                        <option value="minijs">MiniJS (Entorno Educativo Actual)</option>
+                        <option value="java">Java (Paradigma Empresarial - ANTLR/JavaCC)</option>
+                        <option value="cpp">C++ (Sistemas de Alto Rendimiento - Flex/Bison)</option>
+                    </select>
+                </div>
+                
+                <h3>1. Funcionamiento Interno de la Aplicación (Pipeline del Compilador)</h3>
+                <p id="descPipeline">Esta aplicación simula el ciclo de vida completo del front-end de un compilador formal para el subconjunto de lenguaje MiniJS. El procesamiento del código fuente se divide en tres fases críticas secuenciales:</p>
+                
+                <div class="doc-subseccion">
+                    <h4 id="titFaseA">A. Fase de Análisis Léxico (Tokenización / Escáner)</h4>
+                    <p id="descFaseA">El código fuente ingresado en el editor se procesa carácter por carácter mediante autómatas finitos lógicos programados en el script. Esta fase se encarga de:</p>
+                    <ul id="listaFaseA">
+                        <li><b>Eliminar Espacios y Saltos de Línea:</b> Limpia el flujo de entrada ignorando espacios en blanco y tabuladores, pero mantiene el rastro estricto del número de línea para el reporte de errores.</li>
+                        <li><b>Agrupación de Lexemas:</b> Clasifica las cadenas de texto bajo patrones gramaticales en estructuras atómicas llamadas <b>Tokens</b> (por ejemplo: palabras reservadas como <code>let</code> o <code>if</code>, identificadores <code>ID</code>, constantes <code>NUM</code> u operadores relacionales <code>OP_REL</code>).</li>
+                        <li><b>Construcción de la Tabla de Símbolos:</b> Identifica los nombres de variables únicos (Identificadores) y registra la primera línea donde fueron declarados o mapeados en memoria dentro del entorno.</li>
+                    </ul>
+                </div>
+
+                <div class="doc-subseccion">
+                    <h4 id="titFaseB">B. Fase de Análisis Sintáctico (Parser Predictivo Híbrido)</h4>
+                    <p id="descFaseB">Una vez generada la cadena de tokens, la aplicación ejecuta dos verificaciones sintácticas en paralelo para validar las reglas de la Gramática Libre de Contexto factorizada:</p>
+                    <ul id="listaFaseB">
+                        <li><b>Parser Sintáctico Recursivo (Top-Down):</b> Utiliza funciones jerárquicas recursivas que simulan la derivación matemática desde el nodo raíz <code>P</code> (Programa). Si el token actual no coincide con la predicción esperada, interrumpe el flujo y reporta una incongruencia de tokens detallando la línea exacta.</li>
+                        <li><b>Simulador de Autómata de Pila LL(1):</b> Ejecuta un algoritmo determinista no recursivo utilizando una estructura de datos de tipo <b>Pila (LIFO)</b> y una <b>Tabla de Predicciones M[N, T]</b>. Compara el tope de la pila con el token actual en la entrada para decidir si aplica una producción inversa o realiza un <i>Match</i> (desapilado de terminales).</li>
+                    </ul>
+                </div>
+
+                <div class="doc-subseccion">
+                    <h4 id="titFaseC">C. Fase de Renderizado y Mapeo Visual Diferencial</h4>
+                    <p id="descFaseC">Si el código carece de errores léxicos y sintácticos, la aplicación transforma los datos abstractos en componentes visuales interactivos mediante la interfaz:</p>
+                    <ul id="listaFaseC">
+                        <li><b>Iluminación Dinámica de la Matriz:</b> A medida que el autómata de pila toma decisiones, las celdas exactas correspondientes a las producciones consultadas se tiñen de color verde en la pantalla para mostrarle al usuario qué regla matemática justificó ese paso de la compilación.</li>
+                        <li><b>Árbol de Derivación Sintáctica:</b> Recorre de forma recursiva el árbol de sintaxis abstracta (AST) generado en memoria para dibujar dinámicamente un árbol jerárquico estructurado mediante líneas y bloques CSS.</li>
+                        <li><b>Diagramas de Sintaxis de Conway:</b> Evalúa las rutas sintácticas exactas que recorrió el código. Si el usuario utilizó una estructura condicional, el sistema activa selectivamente el camino del bloque <code>if</code>, iluminando en verde brillante los rieles del diagrama y manteniendo en un estado opaco o inactivo los caminos de producción que no se llegaron a computar.</li>
+                    </ul>
+                </div>
+
+                <hr class="doc-divider">
+
+                <h3>2. Componente Analítico Léxico</h3>
+                <p>Análisis de patrones formales, tokens y especificaciones matemáticas mediante expresiones regulares de la gramática regular.</p>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>Categoría Léxica</th><th>Patrón Semántico / Descripción</th><th>Expresión Regular Formal</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><b>ID (Identificador)</b></td><td>Secuencia alfanumérica que inicia con letra o guión bajo.</td><td><code>[a-zA-Z_][a-zA-Z0-9_]*</code></td></tr>
+                            <tr><td><b>NUM (Literal Numérico)</b></td><td>Constante de base 10 entera o decimal con punto flotante.</td><td><code>[0-9]+(\.[0-9]+)?</code></td></tr>
+                            <tr><td><b>PR (Palabra Reservada)</b></td><td>Tokens de control fijos reservados por la sintaxis nativa.</td><td><code>let | if | else</code></td></tr>
+                            <tr><td><b>OP_REL (Operador Relacional)</b></td><td>Símbolos booleanos de comparación binaria.</td><td><code>== | &lt; | &gt;</code></td></tr>
+                            <tr><td><b>OP_ARIT (Operador Aritmético)</b></td><td>Símbolos de operadores matemáticos sobre operandos.</td><td><code>+ | - | * | /</code></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>3. Máquina Discriminadora Única y Diagramas de Estado (AFD)</h3>
+                <p>Representación matemática del Autómata Finito Determinista unificado para la discriminación e indexación de tokens en la fase léxica.</p>
+                <div class="afd-container">
+                    <div class="afd-graph">
+                        <div class="afd-node" title="Estado Inicial">S0<span class="sub">Inicio</span></div>
+                        <div class="afd-arrow">── [a-zA-Z_] ──►</div>
+                        <div class="afd-node accept">S1<span class="sub">ID / PR</span></div>
+                        <div class="afd-arrow">── [0-9] ──►</div>
+                        <div class="afd-node accept">S2<span class="sub">NUM_INT</span></div>
+                        <div class="afd-arrow">── [.] ──►</div>
+                        <div class="afd-node">S3<span class="sub">Punto</span></div>
+                        <div class="afd-arrow">── [0-9] ──►</div>
+                        <div class="afd-node accept">S4<span class="sub">NUM_FLOT</span></div>
+                    </div>
+                    <p class="afd-caption">Modelado Teórico: Grafo de transiciones deterministas del analizador léxico.</p>
+                </div>
+
+                <h3>4. Gramática de Contexto Libre (GCL) y Notación BNF</h3>
+                <p>Estructuración formal mediante la definición por Producciones de Backus-Naur Form (BNF) sin recursión por la izquierda:</p>
+                <div class="bnf-box">
+                    <pre>
+  &lt;P&gt;      ::= &lt;S&gt; &lt;P'&gt;
+  &lt;P'&gt;     ::= &lt;S&gt; &lt;P'&gt; | ε
+  &lt;S&gt;      ::= &lt;D&gt; | &lt;A&gt; | &lt;IF&gt;
+  &lt;D&gt;      ::= let ID = &lt;X&gt; ;
+  &lt;A&gt;      ::= ID = &lt;X&gt; ;
+  &lt;IF&gt;     ::= if ( &lt;C&gt; ) { &lt;P&gt; } &lt;E&gt;
+  &lt;E&gt;      ::= else { &lt;P&gt; } | ε
+  &lt;C&gt;      ::= ID OP_REL &lt;TERM&gt;
+  &lt;TERM&gt;   ::= ID | NUM
+  &lt;X&gt;      ::= &lt;TERM&gt; &lt;X'&gt;
+  &lt;X'&gt;     ::= OP_ARIT &lt;X&gt; | ε</pre>
+                </div>
+
+                <h3>5. Funciones Analíticas Matemáticas FIRST y FOLLOW</h3>
+                <p>Vectores computados de Primeros y Siguientes para el diseño predictivo de la matriz LL(1):</p>
+                <div class="table-wrapper text-small">
+                    <table>
+                        <thead>
+                            <tr><th>Variable No Terminal (N)</th><th>Conjunto FIRST (Primero)</th><th>Conjunto FOLLOW (Siguiente)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><b>P</b></td><td>{ let, if, ID }</td><td>{ $, } }</td></tr>
+                            <tr><td><b>P'</b></td><td>{ let, if, ID, ε }</td><td>{ $, } }</td></tr>
+                            <tr><td><b>S</b></td><td>{ let, if, ID }</td><td>{ let, if, ID, $, } }</td></tr>
+                            <tr><td><b>D</b></td><td>{ let }</td><td>{ let, if, ID, $, } }</td></tr>
+                            <tr><td><b>A</b></td><td>{ ID }</td><td>{ let, if, ID, $, } }</td></tr>
+                            <tr><td><b>IF</b></td><td>{ if }</td><td>{ let, if, ID, $, } }</td></tr>
+                            <tr><td><b>E</b></td><td>{ else, ε }</td><td>{ let, if, ID, $, } }</td></tr>
+                            <tr><td><b>C</b></td><td>{ ID }</td><td>{ ) }</td></tr>
+                            <tr><td><b>TERM</b></td><td>{ ID, NUM }</td><td>{ OP_ARIT, ;, ) }</td></tr>
+                            <tr><td><b>X</b></td><td>{ ID, NUM }</td><td>{ ; }</td></tr>
+                            <tr><td><b>X'</b></td><td>{ OP_ARIT, ε }</td><td>{ ; }</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
